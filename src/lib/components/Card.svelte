@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { getOptimizedImage } from "$lib/optimized-images";
+
     interface Props {
         title: string;
         subtitle: string | null;
@@ -7,6 +9,7 @@
     }
 
     let { title, subtitle, image, body }: Props = $props();
+    const picture = $derived(image ? getOptimizedImage(image) : undefined);
 
     const link_regexp = /\[([^\[\]]+)\]\(([^\(\)]+)\)/g;
     const bold_regexp = /\*([^\*\n<>]+)\*/g;
@@ -109,7 +112,15 @@
 </script>
 
 <div class="card">
-    {#if image}
+    {#if picture}
+        <enhanced:img
+            src={picture}
+            alt={title}
+            loading="lazy"
+            decoding="async"
+            sizes="(max-width: 60ch) calc(100vw - 5rem), (max-width: 55rem) calc(100vw - 9rem), 29rem"
+        />
+    {:else if image}
         <img src={image} alt={title} loading="lazy" />
     {/if}
     <h3>{title}</h3>
